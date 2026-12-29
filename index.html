@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Structural Toolkit KE</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b3d5c">
+<style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{margin:0;background:#eef3f6;color:#123}
+header{background:#0b3d5c;color:#fff;padding:16px;text-align:center}
+header h1{margin:0;font-size:21px}header p{margin:4px 0 0;opacity:.85;font-size:13px}
+nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:12px}
+nav button{padding:13px 4px;border:0;border-radius:10px;background:#fff;font-weight:700;box-shadow:0 1px 4px #0002}
+nav button.on{background:#f59e0b;color:#fff}
+main{padding:0 12px 30px}.card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 5px #0002}
+h2{margin:0 0 12px;font-size:18px}label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+input,select{width:100%;padding:11px;border:1px solid #bbb;border-radius:8px;font-size:16px}
+.go{width:100%;margin-top:16px;padding:14px;border:0;border-radius:10px;background:#0b3d5c;color:#fff;font-size:16px;font-weight:800}
+.out{margin-top:14px;background:#e8f5e9;border-left:5px solid #2e7d32;padding:12px;border-radius:8px;line-height:1.65;white-space:pre-line}
+.warn{background:#fff3e0;border-color:#ef6c00}
+small{color:#555}
+</style></head><body>
+<header><h1>🏗️ Structural Toolkit KE</h1><p>BS 8110 • Beam • Column • Slab • Footing • BOQ • Steel</p></header>
+<nav id="nav"></nav><main><div class="card" id="app"></div>
+<p><small>For preliminary design / learning. Confirm final designs with a registered engineer.</small></p></main>
+<script>
+const $=id=>document.getElementById(id),v=id=>parseFloat($(id).value)||0;
+const tools={
+Beam:{f:`<label>Span L (m)</label><input id=a value=5>
+<label>Width b (mm)</label><input id=b value=230>
+<label>Overall depth h (mm)</label><input id=c value=450>
+<label>Cover (mm)</label><input id=d value=25>
+<label>Ultimate load w (kN/m)</label><input id=e value=25>
+<label>fcu (N/mm²)</label><input id=f value=25>
+<label>fy (N/mm²)</label><input id=g value=460>`,
+calc(){let L=v('a'),b=v('b'),h=v('c'),d=h-v('d')-10,w=v('e'),fcu=v('f'),fy=v('g');
+let M=w*L*L/8,V=w*L/2,K=M*1e6/(b*d*d*fcu);
+if(K>0.156)return`⚠️ K=${K.toFixed(3)} > 0.156\nSection too small / needs compression steel. Increase depth.`;
+let z=d*(0.5+Math.sqrt(0.25-K/0.9));z=Math.min(z,0.95*d);
+let As=M*1e6/(0.95*fy*z),Asmin=0.0013*b*h;
+let vc=0.79*Math.pow(100*As/(b*d),1/3)*Math.pow(400/d,0.25)*Math.pow(fcu/25,1/3)/1.25;
+return`Mu = ${M.toFixed(1)} kNm\nVu = ${V.toFixed(1)} kN\nd = ${d} mm, K = ${K.toFixed(3)}, z = ${z.toFixed(0)} mm\nAs required = ${Math.max(As,Asmin).toFixed(0)} mm²\nTry: ${Math.ceil(As/314)}Y20 (${Math.ceil(As/314)*314} mm²) or ${Math.ceil(As/201)}Y16\nConcrete shear vc = ${vc.toFixed(2)} N/mm²\nv = ${(V*1000/(b*d)).toFixed(2)} N/mm² ${V*1000/(b*d)>vc+0.4?'→ links needed, design shear links':'→ minimum links R8@200'}`}},
+Column:{f:`<label>Width b (mm)</label><input id=a value=300>
+<label>Depth h (mm)</label><input id=b value=300>
+<label>Ultimate axial load N (kN)</label><input id=c value=1200>
+<label>Effective height (m)</label><input id=d value=3>
+<label>fcu (N/mm²)</label><input id=e value=25>
+<label>fy (N/mm²)</label><input id=f value=460>`,
+calc(){let b=v('a'),h=v('b'),N=v('c')*1000,fcu=v('e'),fy=v('f'),Ac=b*h;
+let Asc=(N-0.4*fcu*Ac)/(0.8*fy-0.4*fcu);Asc=Math.max(Asc,0.004*Ac);
+let sl=v('d')*1000/Math.min(b,h);
+return`Ac = ${Ac.toLocaleString()} mm²\nSlenderness le/b = ${sl.toFixed(1)} ${sl<=15?'(short column ✓)':'(⚠️ slender, extra moment needed)'}\nAsc required = ${Asc.toFixed(0)} mm² (${(100*Asc/Ac).toFixed(2)}%)\nTry: 4Y${Asc<=804?16:Asc<=1256?20:25}\nLinks: R8 @ ${Math.min(12*20,300)}mm c/c max\nCapacity with that steel ≈ ${((0.4*fcu*Ac+0.8*fy*Asc)/1000).toFixed(0)} kN`}},
+Slab:{f:`<label>Short span Lx (m)</label><input id=a value=4>
+<label>Thickness h (mm)</label><input id=b value=150>
+<label>Cover (mm)</label><input id=c value=20>
+<label>Ultimate load n (kN/m²)</label><input id=d value=10>
+<label>fcu (N/mm²)</label><input id=e value=25>
+<label>fy (N/mm²)</label><input id=f value=460>`,
+calc(){let L=v('a'),h=v('b'),d=h-v('c')-5,n=v('d'),fcu=v('e'),fy=v('f');
+let M=n*L*L/8,K=M*1e6/(1000*d*d*fcu);
+let z=Math.min(d*(0.5+Math.sqrt(Math.max(0,0.25-K/0.9))),0.95*d);
+let As=Math.max(M*1e6/(0.95*fy*z),0.0013*1000*h);
+let s=Math.floor(113*1000/As/25)*25;
+return`One-way slab, per metre width\nMu = ${M.toFixed(2)} kNm/m\nd = ${d} mm, K = ${K.toFixed(3)}\nAs required = ${As.toFixed(0)} mm²/m\nProvide: Y12 @ ${s}mm c/c (${(113*1000/s).toFixed(0)} mm²/m)\nDistribution: Y10 @ 200mm c/c\nSpan/d = ${(L*1000/d).toFixed(1)} ${L*1000/d<=26?'(deflection likely OK ✓)':'(⚠️ check deflection)'}`}},
+Footing:{f:`<label>Column load, service (kN)</label><input id=a value=800>
+<label>Ultimate load (kN)</label><input id=b value=1150>
+<label>Allowable bearing (kN/m²)</label><input id=c value=200>
+<label>Column size (mm)</label><input id=d value=300>
+<label>Footing depth h (mm)</label><input id=e value=500>
+<label>fy (N/mm²)</label><input id=f value=460>`,
+calc(){let P=v('a'),Pu=v('b'),q=v('c'),col=v('d')/1000,h=v('e'),d=h-60;
+let A=P*1.1/q,B=Math.ceil(Math.sqrt(A)*10)/10;
+let pu=Pu/(B*B),cant=(B-col)/2,M=pu*cant*cant/2;
+let As=M*1e6/(0.95*v('f')*0.9*d);
+let per=4*(col+d/1000),vp=Pu*1000/(per*1000*d);
+return`Area required = ${A.toFixed(2)} m²\nProvide: ${B.toFixed(1)} × ${B.toFixed(1)} m pad\nBearing pressure = ${(P*1.1/(B*B)).toFixed(0)} kN/m² ✓\nUltimate pressure = ${pu.toFixed(0)} kN/m²\nMu = ${M.toFixed(1)} kNm/m\nAs = ${As.toFixed(0)} mm²/m → Y16 @ ${Math.floor(201*1000/Math.max(As,1)/25)*25}mm c/c both ways\nPunching v = ${vp.toFixed(2)} N/mm² ${vp<1.2?'(likely OK ✓)':'(⚠️ increase depth)'}`}},
+BOQ:{f:`<label>Concrete volume (m³)</label><input id=a value=10>
+<label>Mix</label><select id=b><option value="1,2,4">1:2:4 (Class 20)</option><option value="1,1.5,3">1:1.5:3 (Class 25)</option><option value="1,3,6">1:3:6 (blinding)</option></select>
+<label>Cement price /bag (KES)</label><input id=c value=750>
+<label>Sand price /tonne (KES)</label><input id=d value=1500>
+<label>Ballast price /tonne (KES)</label><input id=e value=1800>`,
+calc(){let V=v('a'),p=$('b').value.split(',').map(Number),sum=p[0]+p[1]+p[2],dry=V*1.54;
+let cem=dry*p[0]/sum,sand=dry*p[1]/sum,bal=dry*p[2]/sum,bags=Math.ceil(cem/0.035);
+let cost=bags*v('c')+sand*1.6*v('d')+bal*1.5*v('e');
+return`Dry volume = ${dry.toFixed(2)} m³\nCement = ${bags} bags (50kg)\nSand = ${sand.toFixed(2)} m³ ≈ ${(sand*1.6).toFixed(1)} tonnes\nBallast = ${bal.toFixed(2)} m³ ≈ ${(bal*1.5).toFixed(1)} tonnes\nWater ≈ ${(bags*25)} litres (approx)\nEstimated material cost = KES ${Math.round(cost).toLocaleString()}\n(Add 5-10% wastage)`}},
+Steel:{f:`<label>Bar diameter</label><select id=a><option>8</option><option>10</option><option selected>12</option><option>16</option><option>20</option><option>25</option><option>32</option></select>
+<label>Length per bar (m)</label><input id=b value=12>
+<label>Number of bars</label><input id=c value=20>
+<label>Price per kg (KES)</label><input id=d value=145>`,
+calc(){let dia=v('a'),kgm=dia*dia/162,tot=kgm*v('b')*v('c');
+return`Y${dia} weight = ${kgm.toFixed(3)} kg/m\nOne bar = ${(kgm*v('b')).toFixed(1)} kg\nTotal = ${tot.toFixed(1)} kg (${(tot/1000).toFixed(3)} tonnes)\nCost = KES ${Math.round(tot*v('d')).toLocaleString()}\nBinding wire ≈ ${(tot*0.01).toFixed(1)} kg`}}
+};
+let cur='Beam';
+function show(k){cur=k;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.textContent.includes(k)));
+$('app').innerHTML=`<h2>${k}</h2>${tools[k].f}<button class=go onclick="run()">Calculate</button><div id=out></div>`}
+function run(){let r=tools[cur].calc();$('out').innerHTML=`<div class="out ${r.includes('⚠️')?'warn':''}">${r}</div>`}
+$('nav').innerHTML=Object.keys(tools).map(k=>`<button onclick="show('${k}')">${k}</button>`).join('');
+show('Beam');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
