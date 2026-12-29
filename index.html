@@ -1,11 +1,23 @@
-
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Structural Toolkit KE</title>
+<title>StructLab KE | Slab, Footing, BOQ & Steel Calculator Kenya</title>
+<meta name="description" content="Free structural design toolkit for Kenya. Design beams, columns, slabs and pad footings, calculate BOQ quantities and steel weight. BS 8110 based, works on phone.">
+<meta name="keywords" content="slab design calculator Kenya, beam design calculator, column design, footing calculator, BOQ calculator Kenya, steel weight calculator, structural calculator Kenya">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://structlabke.pages.dev/">
+<meta property="og:title" content="StructLab KE - Structural Toolkit Kenya">
+<meta property="og:description" content="Free beam, column, slab, footing, BOQ and steel calculators for Kenyan engineers, fundis and students.">
+<meta property="og:url" content="https://structlabke.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://structlabke.pages.dev/icon-512.png">
 <link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#0b3d5c">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"StructLab KE","url":"https://structlabke.pages.dev/","applicationCategory":"EngineeringApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"KES"},"description":"Free structural design toolkit for Kenya: beam, column, slab, footing, BOQ and steel calculators."}
+</script>
 <style>
 *{box-sizing:border-box;font-family:system-ui,sans-serif}
 body{margin:0;background:#eef3f6;color:#123}
@@ -20,10 +32,13 @@ input,select{width:100%;padding:11px;border:1px solid #bbb;border-radius:8px;fon
 .go{width:100%;margin-top:16px;padding:14px;border:0;border-radius:10px;background:#0b3d5c;color:#fff;font-size:16px;font-weight:800}
 .out{margin-top:14px;background:#e8f5e9;border-left:5px solid #2e7d32;padding:12px;border-radius:8px;line-height:1.65;white-space:pre-line}
 .warn{background:#fff3e0;border-color:#ef6c00}
-small{color:#555}
+small{color:#555}.seo{margin-top:18px;font-size:14px;line-height:1.6;color:#345}
 </style></head><body>
-<header><h1>🏗️ Structural Toolkit KE</h1><p>BS 8110 • Beam • Column • Slab • Footing • BOQ • Steel</p></header>
+<header><h1>🏗️ StructLab KE</h1><p>BS 8110 • Beam • Column • Slab • Footing • BOQ • Steel</p></header>
 <nav id="nav"></nav><main><div class="card" id="app"></div>
+<section class="seo"><h2>Free Structural Design Calculator for Kenya</h2>
+<p>StructLab KE is a free structural toolkit for Kenyan engineers, students, fundis and builders. Design reinforced concrete beams, columns, one-way slabs and pad footings to BS 8110, estimate concrete BOQ quantities for cement, sand and ballast in KES, and calculate reinforcement steel weight and cost.</p>
+<p>Use it on site or in class for preliminary design: slab reinforcement spacing, beam steel area, column reinforcement, footing size and bearing pressure, and material quantities for Class 20 and Class 25 concrete.</p></section>
 <p><small>For preliminary design / learning. Confirm final designs with a registered engineer.</small></p></main>
 <script>
 const $=id=>document.getElementById(id),v=id=>parseFloat($(id).value)||0;
